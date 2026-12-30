@@ -120,8 +120,8 @@ read.〉
 〈State each goal and the objectives under it as your proposal wrote them.
 Each goal is an `epic` issue and each objective a `user-story` issue: cite
 every one of them here, at the end of its paragraph, as
-`[[epic:#12]](https://github.com/OWNER/REPO/issues/12)` or
-`[[story:#13]](https://github.com/OWNER/REPO/issues/13)`. If a goal or an
+`[[epic:#1]](https://github.com/OWNER/REPO/issues/1)` or
+`[[story:#2]](https://github.com/OWNER/REPO/issues/2)`. If a goal or an
 objective changed since the proposal, say what changed and why.〉
 
 ### 1.4 Major Outcomes

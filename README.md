@@ -12,6 +12,8 @@ Instructors: see [`FOR_INSTRUCTORS.md`](FOR_INSTRUCTORS.md).
 · **AI on GitHub, what is available to your team: [`docs/ai-on-github.md`](docs/ai-on-github.md)**
 · **Sprint schedule: [`docs/sprint-schedule.md`](https://github.com/kyoungshin/CPSC491/blob/main/docs/sprint-schedule.md)**
 · **Field Guide: <https://kyoungshin.github.io/CPSC491/aidlc/AIDLC-Field-Guide.html>**
+· **CI Gate lecture: <https://kyoungshin.github.io/CPSC491/lectures/CI-Gate-with-AI.html>**
+· **All lectures: [`docs/lectures/`](https://github.com/kyoungshin/CPSC491/tree/main/docs/lectures)**
 
 > **This repository is itself the example.** It is laid out the way your
 > group repository should be — the folders, the issue templates, the CI
@@ -456,8 +458,10 @@ as the project does.
 
 Every team builds one. The full guide — what GitHub offers, what the free
 student plan covers, what it costs beyond that, and the clicks for each layer
-— is **[`docs/ai-on-github.md`](docs/ai-on-github.md)**. The two lectures are
-in [`docs/lectures/`](https://github.com/kyoungshin/CPSC491/tree/main/docs/lectures).
+— is **[`docs/ai-on-github.md`](docs/ai-on-github.md)**. The two-week lecture
+reads in your browser,
+<https://kyoungshin.github.io/CPSC491/lectures/CI-Gate-with-AI.html>, and its
+two decks are in [`docs/lectures/`](https://github.com/kyoungshin/CPSC491/tree/main/docs/lectures).
 In short:
 
 | Layer | What | Required? |
@@ -514,6 +518,8 @@ AIDLC material from CPSC 490 still applies, and it is in this repository:
   [`docs/aidlc/lectures/`](https://github.com/kyoungshin/CPSC491/tree/main/docs/aidlc/lectures),
   and the **AIDLC Field Guide** reads in your browser:
   <https://kyoungshin.github.io/CPSC491/aidlc/AIDLC-Field-Guide.html>.
+  Every lecture of both courses is listed on one page:
+  [`docs/lectures/`](https://github.com/kyoungshin/CPSC491/tree/main/docs/lectures).
 
 **Git workflow:** one long-lived branch, `main`, protected. Work on a short
 branch named `<issue-number>-short-slug`, open a pull request into `main`,

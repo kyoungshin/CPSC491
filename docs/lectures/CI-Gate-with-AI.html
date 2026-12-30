@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The CI Gate with AI · CPSC 491 lecture</title>
+<style>
+  :root {
+    --paper: #F5F6F4; --panel: #ECEEEA; --ink: #1A2129; --muted: #5B6673; --line: #C9CFCA;
+    --check: #2E7D4F; --check-soft: #DDEEE3;
+    --ai: #9A6700; --ai-soft: #F6ECD3;
+    --person: #6B4BB8; --person-soft: #E7E0F5;
+    --agent: #2E6DA4; --guard: #B3383B;
+    --code-bg: #1C242C; --code-ink: #E6EBEF;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #10151A; --panel: #171E25; --ink: #E6EBEF; --muted: #93A0AB; --line: #2C3843;
+      --check: #58B87F; --check-soft: #17301F;
+      --ai: #E0B040; --ai-soft: #33290F;
+      --person: #A58BE8; --person-soft: #251D3A;
+      --agent: #6FA8DC; --guard: #E06C6E;
+      --code-bg: #0B0F13; --code-ink: #E6EBEF;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: Charter, "Bitstream Charter", Cambria, Georgia, serif;
+    font-size: 17px; line-height: 1.62; margin: 0; padding: 0 20px 96px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  h1, h2, h3, .parthead .ptitle {
+    font-family: Bahnschrift, "Avenir Next Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+    font-stretch: condensed; letter-spacing: 0.01em; line-height: 1.12; text-wrap: balance;
+  }
+  h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); margin: 0 0 10px; text-transform: uppercase; }
+  h2 { font-size: 1.55rem; margin: 0; text-transform: uppercase; }
+  h3 { font-size: 1.15rem; margin: 0 0 6px; }
+  p { margin: 0 0 16px; max-width: 68ch; }
+  a { color: var(--agent); }
+  a:focus-visible { outline: 2px solid var(--ai); outline-offset: 2px; }
+  .mono, .kicker, code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  .kicker { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  code { font-size: 0.88em; background: var(--panel); padding: 1px 5px; border: 1px solid var(--line); overflow-wrap: anywhere; }
+
+  header.masthead { padding: 64px 0 28px; border-bottom: 3px solid var(--ink); }
+  .masthead .sub { font-size: 1.12rem; color: var(--muted); margin-top: 12px; max-width: 62ch; }
+  .motto { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .chip { font-family: ui-monospace, Consolas, monospace; font-size: 13px; padding: 5px 11px; border: 1px solid var(--line); background: var(--panel); }
+  .chip b { margin-right: 7px; }
+  .chip.c b { color: var(--check); } .chip.a b { color: var(--ai); } .chip.p b { color: var(--person); }
+
+  nav.toc { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; padding: 18px 0 14px; border-bottom: 1px solid var(--line); }
+  nav.toc a { display: block; text-decoration: none; color: var(--ink); border: 1px solid var(--line); padding: 10px 12px; background: var(--panel); }
+  nav.toc a:hover { border-color: var(--ai); }
+  nav.toc .wn { font-family: ui-monospace, Consolas, monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ai); display: block; margin-bottom: 3px; }
+  nav.toc .wt { font-family: Bahnschrift, "Arial Narrow", sans-serif; font-stretch: condensed; font-size: 15.5px; }
+  .downloads { font-size: 15px; color: var(--muted); padding: 14px 0 0; }
+
+  .parthead { border-top: 3px solid var(--ink); margin: 72px 0 26px; padding-top: 14px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .parthead .pno { font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: var(--paper); background: var(--ai); padding: 4px 10px; letter-spacing: 0.1em; }
+  .parthead .ptitle { font-size: clamp(1.7rem, 4vw, 2.3rem); text-transform: uppercase; margin: 0; }
+  .parthead .pwhen { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--muted); margin-left: auto; }
+
+  section { margin: 0 0 52px; }
+  .sechead { display: flex; align-items: baseline; gap: 14px; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 20px; }
+  .secno { font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: var(--paper); background: var(--ink); padding: 3px 9px; flex: none; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 20px 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--muted); padding: 14px 16px; }
+  .card p { margin: 0; font-size: 15.5px; color: var(--muted); }
+  .card.c { border-top-color: var(--check); } .card.a { border-top-color: var(--ai); }
+  .card.p { border-top-color: var(--person); } .card.g { border-top-color: var(--agent); }
+  .card .tag { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+
+  ol.stations { list-style: none; counter-reset: st; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; padding: 0; margin: 20px 0; max-width: none; }
+  ol.stations li { counter-increment: st; background: var(--panel); border: 1px solid var(--line); padding: 12px 14px; font-size: 15.5px; color: var(--muted); }
+  ol.stations li::before { content: counter(st); font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--paper); background: var(--ink); padding: 2px 8px; margin-right: 8px; }
+  ol.stations li b { color: var(--ink); display: inline-block; margin-bottom: 4px; }
+
+  .note { background: var(--panel); border-left: 4px solid var(--ai); padding: 12px 18px; margin: 20px 0; max-width: 68ch; }
+  .note.keep { border-left-color: var(--person); }
+  .note.prove { border-left-color: var(--check); }
+
+  .tablewrap { overflow-x: auto; margin: 20px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: ui-monospace, Consolas, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--ink); }
+  td.yes { color: var(--check); font-weight: 700; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 20px 0; }
+  .stat { background: var(--panel); border: 1px solid var(--line); padding: 12px 14px; }
+  .stat .n { font-family: Bahnschrift, "Arial Narrow", sans-serif; font-stretch: condensed; font-size: 2.1rem; line-height: 1.1; display: block; }
+  .stat .l { font-size: 14px; color: var(--muted); }
+  .stat.lite .n { color: var(--check); } .stat.bal .n { color: var(--ai); } .stat.max .n { color: var(--guard); }
+
+  pre { background: var(--code-bg); color: var(--code-ink); padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.5; margin: 6px 0 20px; }
+  .file { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--muted); margin: 18px 0 0; }
+  ul, ol { max-width: 68ch; padding-left: 24px; }
+  li { margin-bottom: 6px; }
+  footer { border-top: 1px solid var(--line); margin-top: 72px; padding-top: 16px; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+  <div class="kicker">CPSC 491 Senior Capstone Project · Spring 2027 · two-week lecture</div>
+  <h1>The CI Gate with AI</h1>
+  <p class="sub">In CPSC 490 your repository had three course checks. In 491 your team builds its own gate for its own project and adds AI to it. The whole lecture is one sentence.</p>
+  <div class="motto">
+    <span class="chip c"><b>●</b>Checks decide</span>
+    <span class="chip a"><b>●</b>AI advises</span>
+    <span class="chip p"><b>●</b>A teammate approves</span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Parts">
+  <a href="#part1"><span class="wn">Part 1 · week 2 · Feb 2 / Feb 3</span><span class="wt">What GitHub offers, the course rule, and your first checks</span></a>
+  <a href="#part2"><span class="wn">Part 2 · week 3 · Feb 9 / Feb 10</span><span class="wt">Building the gate, layer by layer</span></a>
+</nav>
+<p class="downloads">Slides with speaker notes:
+  <a href="CPSC491_Lecture_CI_Gate_with_AI_Part1.pptx">Part 1 (.pptx)</a> ·
+  <a href="CPSC491_Lecture_CI_Gate_with_AI_Part2.pptx">Part 2 (.pptx)</a>.
+  The exact clicks for every layer: <a href="https://github.com/kyoungshin/CPSC491/blob/main/docs/ai-on-github.md">AI on GitHub</a>.
+  All lectures of the course: <a href="https://github.com/kyoungshin/CPSC491/tree/main/docs/lectures">the lecture index</a>.</p>
+
+<!-- ============================================================ PART 1 -->
+<div class="parthead" id="part1">
+  <span class="pno">PART 1</span>
+  <h2 class="ptitle">Why a gate, and what it costs</h2>
+  <span class="pwhen">Week 2 · Feb 2 / Feb 3</span>
+</div>
+
+<section id="roles">
+  <div class="sechead"><span class="secno">1.1</span><h2>Three roles guard every merge</h2></div>
+  <div class="cards">
+    <div class="card c"><span class="tag">Checks decide</span><p>GitHub Actions run your build, tests and lint on every pull request. Red means no merge.</p></div>
+    <div class="card a"><span class="tag">AI advises</span><p>Copilot reads the change and suggests fixes. It comments. It never approves.</p></div>
+    <div class="card p"><span class="tag">A teammate approves</span><p>A person who did not write the change reads it and takes responsibility for the merge.</p></div>
+  </div>
+  <p>The checks are code: they are green or red, and red means the pull request cannot merge. The AI reviewer reads the change and comments, but its comments are advice. The teammate is the only one who approves, and it must be someone who did not write the change.</p>
+  <p>Your 490 repository already had two of the three: the checks and the teammate. The AI reviewer is new.</p>
+</section>
+
+<section id="stations">
+  <div class="sechead"><span class="secno">1.2</span><h2>A pull request passes four stations</h2></div>
+  <ol class="stations">
+    <li><b>Open</b><br>Link the issue. Disclose AI use.</li>
+    <li><b>Required checks</b><br>Build, tests and lint in GitHub Actions.</li>
+    <li><b>Copilot review</b><br>Comments and suggested changes.</li>
+    <li><b>Teammate approval</b><br>A person who is not the author.</li>
+  </ol>
+  <p>Only after the fourth station is the merge button green.</p>
+  <div class="note"><b>Order saves money.</b> Ask for the AI review after the checks are green, and only when the pull request is ready. That way you do not spend credits on a review of code that does not build.</div>
+</section>
+
+<section id="blocks">
+  <div class="sechead"><span class="secno">1.3</span><h2>GitHub gives you four AI building blocks</h2></div>
+  <div class="cards">
+    <div class="card a"><h3>Copilot code review</h3><p>Reviews a pull request on github.com and leaves comments with suggested changes.</p></div>
+    <div class="card p"><h3>Copilot cloud agent</h3><p>Takes an issue, works in the cloud, and opens a pull request for you to review. It used to be called the coding agent.</p></div>
+    <div class="card g"><h3>GitHub Agentic Workflows</h3><p>A workflow written in Markdown that runs an agent inside GitHub Actions. New in 2026.</p></div>
+    <div class="card c"><h3>Repository instructions</h3><p>Files in your repository that tell Copilot and other agents your team's rules.</p></div>
+  </div>
+  <p>This is what GitHub offers as of December 2026. One thing is gone: GitHub Models, the free model calls from Actions, was retired in July 2026.</p>
+</section>
+
+<section id="plans">
+  <div class="sechead"><span class="secno">1.4</span><h2>The free student plan covers the core</h2></div>
+  <p>Every one of you can get Copilot Student free through GitHub Education. Read the middle column.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Feature</th><th>Copilot Free</th><th>Copilot Student (free)</th><th>Paid (from $10 a month)</th></tr></thead>
+    <tbody>
+      <tr><td>Code completions</td><td>2,000 a month</td><td class="yes">Unlimited</td><td>Unlimited</td></tr>
+      <tr><td>Agent mode in the editor, Copilot CLI</td><td>Limited</td><td class="yes">Yes</td><td>Yes</td></tr>
+      <tr><td>Code review on pull requests</td><td>No</td><td class="yes">Listed as included</td><td>Yes</td></tr>
+      <tr><td>Cloud agent</td><td>GitHub's pages disagree</td><td class="yes">Listed as included</td><td>Yes</td></tr>
+      <tr><td>Choice of AI model</td><td>Automatic only</td><td>Automatic only</td><td>You choose</td></tr>
+      <tr><td>Other vendors' agents on GitHub</td><td>No</td><td>No</td><td>Yes</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>"Listed as included" is GitHub's plan table of December 2026. We confirm it together in Sprint 1: if your account does not offer one of these, tell the instructor, because the requirement follows what the free plan really gives you.</p>
+</section>
+
+<section id="credits">
+  <div class="sechead"><span class="secno">1.5</span><h2>AI actions spend credits, so spend on purpose</h2></div>
+  <div class="stats">
+    <div class="stat"><span class="n">1¢</span><span class="l">one AI credit</span></div>
+    <div class="stat lite"><span class="n">≈25</span><span class="l">credits per review at Lite</span></div>
+    <div class="stat bal"><span class="n">≈150</span><span class="l">at Balanced, the default</span></div>
+    <div class="stat max"><span class="n">≈1,000</span><span class="l">at Max</span></div>
+  </div>
+  <p>Since June 2026 GitHub counts Copilot usage in AI credits. The numbers are GitHub's own averages for one pull request review at each effort level. The student plan has a monthly allowance; GitHub does not publish its size.</p>
+  <ul>
+    <li>Set the review effort to Lite on day one. It is about six times cheaper than the default.</li>
+    <li>Ask for a review when the pull request is ready, not on every push.</li>
+    <li>Keep pull requests small.</li>
+    <li>Write acceptance criteria before you hand an issue to an agent.</li>
+    <li>The allowance resets on the 1st of each month. Unused credits do not carry over.</li>
+  </ul>
+</section>
+
+<section id="rule">
+  <div class="sechead"><span class="secno">1.6</span><h2>The rule: required as far as the free plan goes</h2></div>
+  <div class="cards">
+    <div class="card c"><span class="tag">1 · Required for every team</span><p>Required checks in GitHub Actions and an instructions file with your review rules. No cost.</p></div>
+    <div class="card a"><span class="tag">2 · Required while your free allowance lasts</span><p>A Copilot code review on your pull requests. Allowance used up for the month? You have met the requirement: say so in the pull request.</p></div>
+    <div class="card g"><span class="tag">3 · Optional, as far as you want to go</span><p>Cloud agent, Agentic Workflows, other agents and models. Your own money is allowed, never required, and no grade depends on it.</p></div>
+  </div>
+  <div class="note keep"><b>Two things stay with people.</b> A teammate approves every pull request, and you write the project report's text yourselves.</div>
+</section>
+
+<section id="layer1">
+  <div class="sechead"><span class="secno">1.7</span><h2>Layer 1: checks that decide</h2></div>
+  <p>Layer 1 has no AI in it, and it is the most important one. It is an ordinary workflow file that uses your own project's commands.</p>
+  <ul>
+    <li>Runs on every pull request to <code>main</code>.</li>
+    <li>Your build, your tests, your linter.</li>
+    <li>The course checks stay: linked issue, AI use disclosed, repository harness.</li>
+    <li>Mark the jobs as required in the ruleset for <code>main</code>, with one approving review.</li>
+    <li>Free in a public repository.</li>
+  </ul>
+  <p class="file">.github/workflows/ci.yml</p>
+<pre>on:
+  pull_request:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test</pre>
+  <p>The example is a Node project. A Python team would run <code>ruff</code> and <code>pytest</code>.</p>
+  <div class="note prove"><b>Prove it.</b> Open a pull request that breaks a test and show that it cannot merge. That demonstration is your Sprint 1 evidence.</div>
+</section>
+
+<section id="week2">
+  <div class="sechead"><span class="secno">1.8</span><h2>Three things to do this week</h2></div>
+  <ol>
+    <li>Apply to GitHub Education and activate Copilot Student, with your CSUF email, at <code>github.com/settings/education/benefits</code>. Approval can take days, so do it tonight.</li>
+    <li>Read <a href="https://github.com/kyoungshin/CPSC491/blob/main/docs/ai-on-github.md">AI on GitHub</a> in the course repository. It is the reference for everything in this lecture.</li>
+    <li>As a team, agree on your build, test and lint commands. You need them before Sprint 1.</li>
+  </ol>
+</section>
+
+<!-- ============================================================ PART 2 -->
+<div class="parthead" id="part2">
+  <span class="pno">PART 2</span>
+  <h2 class="ptitle">Building the gate, layer by layer</h2>
+  <span class="pwhen">Week 3 · Feb 9 / Feb 10</span>
+</div>
+
+<section id="recap">
+  <div class="sechead"><span class="secno">2.1</span><h2>Where we are</h2></div>
+  <p>Last week: checks decide, AI advises, a teammate approves; what GitHub offers; the course rule; and Layer 1, the required checks. Tonight we build the remaining layers: three are required in all, two are optional. The path of a pull request is the same four stations.</p>
+  <ol class="stations">
+    <li><b>Open</b><br>Link the issue. Disclose AI use.</li>
+    <li><b>Required checks</b><br>Layer 1.</li>
+    <li><b>Copilot review</b><br>Layers 2 and 3.</li>
+    <li><b>Teammate approval</b><br>Always a person.</li>
+  </ol>
+</section>
+
+<section id="layer2">
+  <div class="sechead"><span class="secno">2.2</span><h2>Layer 2: tell Copilot your team's rules</h2></div>
+  <p>Copilot does not know your project until you tell it. Both the reviewer and the cloud agent read these three kinds of file.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>File</th><th>What it holds</th></tr></thead>
+    <tbody>
+      <tr><td><code>.github/copilot-instructions.md</code></td><td>Rules for the whole repository: what the project is, how to build and test it, what a reviewer must always check.</td></tr>
+      <tr><td><code>.github/instructions/NAME.instructions.md</code></td><td>Rules for some paths only. The first lines name the paths.</td></tr>
+      <tr><td><code>AGENTS.md</code></td><td>The same kind of rules, in the form other agents also read.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="file">.github/instructions/api.instructions.md</p>
+<pre>---
+applyTo: "src/api/**/*.py"
+---
+Every endpoint validates its
+input and has a test for the
+failure case.</pre>
+  <div class="note prove">Write the files as a team and review them in a pull request. When Copilot misses something, fix the instructions. That history of improvements is sprint evidence.</div>
+</section>
+
+<section id="layer3">
+  <div class="sechead"><span class="secno">2.3</span><h2>Layer 3: get a Copilot review, answer every comment</h2></div>
+  <p>This is the AI layer that is required while your allowance lasts.</p>
+  <ol>
+    <li>On the pull request, under Reviewers, click Request next to Copilot.</li>
+    <li>Read the comments. They arrive in under a minute.</li>
+    <li>Decide on each one: apply it, fix it your way, or reply why not. An unanswered comment is a hole in your evidence.</li>
+    <li>Re-request a review only after a large change.</li>
+  </ol>
+  <div class="cards">
+    <div class="card c"><h3>Set the effort to Lite</h3><p>Settings &gt; Copilot &gt; Code review &gt; Review effort level. The default costs about six times more.</p></div>
+    <div class="card p"><h3>Copilot does not approve</h3><p>Leave "Allow Copilot to approve pull requests" off. In this course a person approves.</p></div>
+  </div>
+</section>
+
+<section id="layer4">
+  <div class="sechead"><span class="secno">2.4</span><h2>Layer 4 (optional): an agent that repairs</h2></div>
+  <p>The cloud agent can be started three ways. Whichever way, it works on its own branch and opens or updates a pull request.</p>
+  <div class="cards">
+    <div class="card p"><span class="tag">A · Assign an issue</span><p>In the issue's sidebar, under Assignees, choose Copilot. It opens a pull request.</p></div>
+    <div class="card p"><span class="tag">B · Ask in a pull request</span><p>Write a comment that starts with <code>@copilot</code> and says what to change.</p></div>
+    <div class="card p"><span class="tag">C · Fix a failed check</span><p>On the failed job's page, click Fix with Copilot.</p></div>
+  </div>
+  <div class="note keep"><b>Two guardrails.</b> Copilot's pushes do not start your workflows: a person clicks "Approve and run workflows" after reading the diff. And the person who asked for the change counts as its author, so a different teammate approves it.</div>
+</section>
+
+<section id="layer5">
+  <div class="sechead"><span class="secno">2.5</span><h2>Layer 5 (optional): an agent inside GitHub Actions</h2></div>
+  <p>The most advanced option, for teams that want to go further.</p>
+  <ul>
+    <li>You write the workflow in Markdown, in <code>.github/workflows/</code>: when it runs and what the agent should do, in plain language.</li>
+    <li><code>gh aw</code> compiles it into a normal Actions workflow.</li>
+    <li>The agent runs read-only and writes only through the "safe outputs" you list, for example adding a comment.</li>
+    <li>Examples: triage each new issue, write a weekly status report.</li>
+  </ul>
+  <p class="file">In your team repository</p>
+<pre>gh extension install github/gh-aw
+gh aw add-wizard \
+  githubnext/agentics/repo-status
+gh aw compile</pre>
+  <p class="file">The top of an agentic workflow file</p>
+<pre>---
+on:
+  issues: { types: [opened] }
+permissions: read-all
+safe-outputs:
+  add-comment:
+---</pre>
+  <div class="note"><b>It needs a token as a repository secret.</b> The usage is charged to the member who made the token, so agree as a team first. Never put a token in a file.</div>
+</section>
+
+<section id="rules">
+  <div class="sechead"><span class="secno">2.6</span><h2>Five rules keep the gate honest</h2></div>
+  <div class="tablewrap">
+  <table>
+    <tbody>
+      <tr><td><b>1. Never commit a token or an API key</b></td><td>Use repository secrets.</td></tr>
+      <tr><td><b>2. Disclose AI use in every pull request</b></td><td>Name the tool. The template has the line and a check enforces it.</td></tr>
+      <tr><td><b>3. The author does not approve</b></td><td>Whether the author is a person or an agent a person started.</td></tr>
+      <tr><td><b>4. A red check is fixed, not skipped</b></td><td>Do not make a check optional to merge.</td></tr>
+      <tr><td><b>5. Keep the evidence in the pull request</b></td><td>Copilot's comments and your answers are what the instructor reads at the sprint review.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="sprints">
+  <div class="sechead"><span class="secno">2.7</span><h2>Each sprint adds one layer of evidence</h2></div>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Sprint</th><th>Nights</th><th>What the gate shows</th></tr></thead>
+    <tbody>
+      <tr><td><b>Sprint 1</b></td><td>Feb 16 to 24</td><td>Required checks run on every pull request and block a failing one.</td></tr>
+      <tr><td><b>Sprint 2</b></td><td>Mar 2 to 10</td><td>The instructions file exists and was reviewed. Copilot reviews are requested and answered.</td></tr>
+      <tr><td><b>Sprint 3</b></td><td>Mar 16 to 24</td><td>The team improved its instructions from what Copilot missed. Optional: one agent-made fix.</td></tr>
+      <tr><td><b>Sprint 4</b></td><td>Apr 6 to 14</td><td>The gate ran all sprint. The report's AI Usage section describes it with links.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The gate is graded through the same five lenses as everything else in the repository.</p>
+</section>
+
+<section id="week3">
+  <div class="sechead"><span class="secno">2.8</span><h2>Three things to do before Sprint 1</h2></div>
+  <ol>
+    <li>Write your instructions file as a team and merge it through a pull request. It is also your first reviewed pull request.</li>
+    <li>Set the review effort to Lite, request your first Copilot review, and answer every comment. If the Request button is not there, tell the instructor this week.</li>
+    <li>Show that a pull request with a failing test cannot merge. That is the Sprint 1 evidence.</li>
+  </ol>
+</section>
+
+<footer>
+  CPSC 491 · Spring 2027 · The CI Gate with AI. Companion to the CPSC 490 <a href="../aidlc/AIDLC-Field-Guide.html">AIDLC Field Guide</a>. Facts about GitHub's plans and prices are as of December 2026: check <a href="https://github.com/kyoungshin/CPSC491/blob/main/docs/ai-on-github.md">AI on GitHub</a> for GitHub's own links.
+</footer>
+
+</div>
+</body>
+</html>

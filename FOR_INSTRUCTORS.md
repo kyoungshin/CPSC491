@@ -38,7 +38,7 @@ the material and that authorship stays clear. Once granted, please cite:
 | [`QUICKSTART.md`](QUICKSTART.md) | the student entry point: the new repository, the scaffold copy, the CPSC 490 files copied in without history, and the setup, as numbered steps |
 | [`README.md`](README.md) | the full reference guide (repo layout, report rules, board conventions, sprint cadence, the gate, grading lenses) |
 | [`docs/ai-on-github.md`](docs/ai-on-github.md) | what GitHub's AI features offer, what the free student plan covers, the course rule, and the gate layer by layer with the clicks |
-| [`docs/lectures/`](https://github.com/kyoungshin/CPSC491/tree/main/docs/lectures) | the two lecture decks on the CI gate with AI |
+| [`docs/lectures/`](https://github.com/kyoungshin/CPSC491/tree/main/docs/lectures) | the two lecture decks on the CI gate with AI, their [browser page](https://kyoungshin.github.io/CPSC491/lectures/CI-Gate-with-AI.html), and an index of every lecture of both courses |
 | [`scripts/bootstrap.sh`](scripts/bootstrap.sh) | one command creates the labels, the four sprint milestones, branch protection on `main`, and a project board with its Status columns |
 | [`.github/scripts/check_repo.py`](.github/scripts/check_repo.py) | the harness: standard library only, same command locally and in CI |
 | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | runs the harness, the team's build, tests and lint, and a PR-discipline check |
