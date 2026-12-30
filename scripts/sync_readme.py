@@ -29,7 +29,7 @@ students may copy and build on this for their coursework; any other use,
 including adoption for another course, needs written permission — just ask.
 Instructors: see [`FOR_INSTRUCTORS.md`](FOR_INSTRUCTORS.md).
 
-**Project board (live example): <https://github.com/users/kyoungshin/projects/1>**
+**Project board (live example): <https://github.com/users/kyoungshin/projects/6>**
 · **Field Guide: <https://kyoungshin.github.io/CPSC491/aidlc/AIDLC-Field-Guide.html>**
 · **Start here: [`QUICKSTART.md`](QUICKSTART.md)**
 
@@ -39,7 +39,7 @@ Instructors: see [`FOR_INSTRUCTORS.md`](FOR_INSTRUCTORS.md).
 > runnable `app/` starter, the worked
 > [specification](docs/specs/example-spec.md) and
 > [design document](docs/design/example-design.md), and the
-> [project board](https://github.com/users/kyoungshin/projects/1) — so build
+> [project board](https://github.com/users/kyoungshin/projects/6) — so build
 > yours the same way.
 >
 > `scripts/bootstrap.sh` does the whole labels/milestones/branches/board
@@ -62,7 +62,7 @@ if not m:
 out = BANNER + body[m.start():]
 
 for required in ("kshin@fullerton.edu", "LICENSE", "QUICKSTART.md",
-                 "projects/1", "## 1."):
+                 "projects/6", "## 1."):
     if required not in out:
         sys.exit(f"refusing to write README.md: '{required}' missing")
 
