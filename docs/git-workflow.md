@@ -80,10 +80,12 @@ every push to `main`. Three checks are required:
 |---|---|---|
 | **Repository harness** | runs `.github/scripts/check_repo.py` — every gate | report structure drift, orphan documents, invented issue numbers, dead links, committed secrets |
 | **Build, test and lint** | builds `app/`, runs its tests and its linter | code that looks right but does not run; missing tests; style drift |
-| **PR links an issue and discloses AI use** | reads the pull request body | pull requests with no linked issue, no AI disclosure, no statement of what was verified |
+| **PR links an issue and discloses AI use** | reads the pull request body and the list of changed files | pull requests with no linked issue, no AI disclosure, no statement of what was verified; a change to the gate itself (workflows, harness scripts, agent instructions, a removed test) with no `## Gate change` section |
 
 The scaffold ships a starter for *Build, test and lint*. Making it build,
-test and lint **your** stack is Sprint 1 work.
+test and lint **your** stack is Sprint 1 work. Until the readiness date in
+`ci.yml` (`ENFORCE_FROM`, the day after the last group's Sprint 1 ends) a
+missing test or lint step is a warning; from that date it fails the check.
 
 Run the same harness locally *before* you push — that is the whole point of
 a harness:
