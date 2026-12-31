@@ -42,6 +42,10 @@ env:
   # Where your product's code lives. Change it here if your team uses another
   # folder (and say so in README.md and .github/copilot-instructions.md).
   APP_DIR: app
+  # The readiness date: the day after the last group's Sprint 1 ends. Before
+  # it, a missing test or lint step is a WARNING. From it on, it FAILS the
+  # required check: a gate that tests nothing must not stay green all term.
+  ENFORCE_FROM: "2027-03-10"
 
 jobs:
   harness:
@@ -84,7 +88,8 @@ jobs:
   # ---------------------------------------------------------------------------
   # YOUR PART. This job is the starting point, not the finished gate: it finds
   # a Node or a Python project in $APP_DIR and runs its tests and its linter
-  # when they are configured, and WARNS when they are not. By the end of
+  # when they are configured, and WARNS when they are not - until the
+  # readiness date (ENFORCE_FROM above), from which a missing step FAILS. By the end of
   # Sprint 1 your team replaces the warnings with real steps for your stack
   # (build, tests, linter or formatter), so that a pull request that breaks
   # the product cannot merge. Other stacks (Java, C#, Go, Flutter, Unity...):
@@ -112,11 +117,12 @@ jobs:
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
           has() { node -e "process.exit(require('./package.json').scripts?.['$1']?0:1)"; }
+          source "$GITHUB_WORKSPACE/.github/scripts/readiness.sh"
           # Run each script only if it exists, and say so when it does not:
           # a missing script must not look like a passing check.
           if has build; then npm run build; else echo "::notice::no build script in $APP_DIR/package.json"; fi
-          if has test;  then npm test;      else echo "::warning::no test script in $APP_DIR/package.json - add one (Sprint 1)"; fi
-          if has lint;  then npm run lint;  else echo "::warning::no lint script in $APP_DIR/package.json - add one (Sprint 1)"; fi
+          if has test;  then npm test;      else missing "no test script in $APP_DIR/package.json"; fi
+          if has lint;  then npm run lint;  else missing "no lint script in $APP_DIR/package.json"; fi
 
       # --- Python projects -------------------------------------------------
       - name: Detect Python project
@@ -140,7 +146,8 @@ jobs:
           # collected", anything else non-zero is a real failure.
           set +e; python -m pytest -q; rc=$?; set -e
           if [ "$rc" -eq 5 ]; then
-            echo "::warning::no Python tests found in $APP_DIR/ - add one (Sprint 1)"
+            source "$GITHUB_WORKSPACE/.github/scripts/readiness.sh"
+            missing "no Python tests found in $APP_DIR/"
           elif [ "$rc" -ne 0 ]; then
             exit "$rc"
           fi
@@ -150,7 +157,9 @@ jobs:
 
       - name: Nothing to build
         if: steps.node.outputs.found == 'false' && steps.py.outputs.found == 'false'
-        run: echo "::warning::$APP_DIR/ has no Node or Python project. Copy your product in (QUICKSTART step 4), or replace this job's steps with your stack's build, tests and linter."
+        run: |
+          source "$GITHUB_WORKSPACE/.github/scripts/readiness.sh"
+          missing "$APP_DIR/ has no Node or Python project. Copy your product in (QUICKSTART step 4), or replace this job's steps with your stack's build, tests and linter"
 
   pr-discipline:
     name: PR links an issue and discloses AI use
@@ -165,4 +174,12 @@ jobs:
       - name: Check PR body
         env:
           BODY: ${{ github.event.pull_request.body }}
-        run: python3 .github/scripts/check_pr_body.py
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        # The changed files go to the script too: a pull request that changes
+        # the gate itself (workflows, harness scripts, agent instructions) or
+        # removes a test must say so in a "Gate change" section.
+        run: |
+          CHANGED_FILES="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[] | "\(.status)\t\(.filename)"')"
+          export CHANGED_FILES
+          python3 .github/scripts/check_pr_body.py

@@ -105,6 +105,7 @@ cp -rn ../cpsc490-old/docs/design/. docs/design/
 # your team charter and risk register
 cp ../cpsc490-old/docs/development-plan.md docs/development-plan.md
 
+git -C ../cpsc490-old rev-parse HEAD   # the commit you copied: note it for docs/handover-from-490.md
 rm -rf ../cpsc490-old
 git add app proposal docs && git commit -m "chore: bring in our CPSC 490 work (files only)" && git push
 ```
@@ -115,6 +116,11 @@ Also copy the **final proposal PDF or Word file you submitted** into
 What stays behind, on purpose: the commit history, the issues, the board and
 the sprint reviews of CPSC 490. They remain readable in your CPSC 490
 repository: link it from your `README.md`, and do not delete or rename it.
+**Write down where the copy came from** in
+[`docs/handover-from-490.md`](docs/handover-from-490.md) (the old
+repository's address and the commit you copied; after step 6, which new issue
+continues each old one): it is the one link between this repository and the
+semester before.
 
 **Then fix what moved.** Run the harness and work through what it lists:
 
@@ -213,7 +219,8 @@ Read [`docs/ai-on-github.md`](docs/ai-on-github.md) once, as a team. Then:
 1. **Layer 1, the checks that decide (Sprint 1).** Open
    `.github/workflows/ci.yml`, job **Build, test and lint**. It already runs a
    Node or Python project in `app/`. Make it real for your stack: your build,
-   your tests, your linter or formatter, with no warning left. Keep the job's
+   your tests, your linter or formatter, with no warning left: from
+   Mar 10 a missing test or lint step fails the check. Keep the job's
    name: it is a required check.
 2. **Layer 2, your rules (by Sprint 2).** Fill in
    [`.github/copilot-instructions.md`](.github/copilot-instructions.md) as a
