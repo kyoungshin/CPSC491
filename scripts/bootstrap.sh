@@ -120,7 +120,7 @@ cat > "$PROTECT_JSON" <<'JSON'
     "strict": true,
     "contexts": ["Repository harness", "Build, test and lint", "PR links an issue and discloses AI use"]
   },
-  "enforce_admins": false,
+  "enforce_admins": true,
   "required_pull_request_reviews": {
     "dismiss_stale_reviews": true,
     "require_code_owner_reviews": false,
@@ -135,7 +135,7 @@ JSON
 
 protect() {
   if gh api -X PUT "repos/$REPO/branches/$1/protection" --input "$PROTECT_JSON" >/dev/null 2>&1; then
-    ok "protected $1 (1 approval + 3 required checks)"
+    ok "protected $1 (1 approval + 3 required checks, no bypass for admins: the leader's pull requests pass the same gate)"
   else
     warn "could not protect $1 - GitHub does not allow branch protection on a PRIVATE repo on the free plan."
     warn "  Pick one: make the repository PUBLIC, or activate the free student benefits"
