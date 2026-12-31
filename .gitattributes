@@ -9,6 +9,7 @@ docs/sponsored-projects.md export-ignore
 docs/sprint-schedule.md export-ignore
 docs/lectures/ export-ignore
 docs/aidlc/lectures/ export-ignore
+docs/evaluation/ export-ignore
 # The instructor's course package (guidelines, rubrics, handouts, grading tools).
 course/ export-ignore
 
