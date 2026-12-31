@@ -162,6 +162,8 @@ filtered to `milestone:"Sprint 1"`, and a **Sprint Plan** table grouped by
   `PR links an issue and discloses AI use`
 - Require branches to be up to date before merging
 - Block force pushes
+- **Bypass list:** leave it empty, so the leader's pull requests pass the
+  same gate as everyone else's
 
 **Labels** — Issues → Labels → New label. Add these 15:
 
