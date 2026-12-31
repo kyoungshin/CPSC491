@@ -130,9 +130,10 @@ two-course sequence, CPSC 490 and CPSC 491:
 <https://kyoungshin.github.io/CPSC491/evaluation/CPSC490-491-evaluation.html>
 (the same report is in the CPSC 490 repository:
 <https://kyoungshin.github.io/CPSC490/evaluation/CPSC490-491-evaluation.html>).
-It reviews the public course materials only. Its own footer says what it did
-not inspect (grading materials, team repositories, classroom teaching,
-student outcomes) and that its ratings are qualitative.
+It reviews the public course materials and the university's public pages. Its
+last section says what it did not inspect (confidential assessment results,
+private grading records, team repositories, live CI runs) and that its
+ratings are qualitative judgments of the design.
 
 **Program assessment (ABET).** Student learning in the capstone sequence is
 measured each term under the department's program assessment, which the
@@ -177,7 +178,10 @@ finished projects outside the course:
   [ECS Student Project Innovation Expo](https://www.fullerton.edu/ECS/innovation-expo.html),
   an undergraduate student competition within the College of Engineering and
   Computer Science, held each spring (the 2026 Expo was on May 1);
-- the Department of Computer Science's CS Competition.
+- the Department of Computer Science's
+  [CS Competition](https://sites.google.com/fullerton.edu/cs-showcase-and-alumni/home)
+  (the department's CS Showcase site; it is internal and needs a CSUF
+  sign-in).
 
 A team that wins an ECS Competition award (an award, not participation) or a
 top-3 award in the CS Competition earns the syllabus's 5% extra credit. An
