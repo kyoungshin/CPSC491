@@ -1,0 +1,185 @@
+# CPSC 491 — the CI gate, layer 1: the checks that decide.
+#
+# Runs on every pull request into main and on every push to main. A red run
+# blocks the merge (branch protection, docs/git-workflow.md). These jobs use
+# no AI and cost nothing in a public repository. The AI layers (Copilot code
+# review, the cloud agent, agentic workflows) sit on top of them and are
+# described in docs/ai-on-github.md: an AI review is advice, these checks and
+# a teammate's approval decide.
+#
+# Jobs (the three `name:` values are the REQUIRED checks: change what a job
+# runs, never its name, or it silently stops being required; gate G11):
+#   harness        — the repository gates (.github/scripts/check_repo.py)
+#   build-test-lint — YOUR PART: build, test and lint the product in app/
+#   pr-discipline  — the pull request links an issue and discloses AI use
+#   scaffold-copy  — COURSE REPO ONLY: the tree a team gets from the
+#                    QUICKSTART copy must pass the harness on its own
+#
+# Every action is pinned to a full commit SHA, with its version in the
+# comment beside it. A tag such as @v7 can be moved to different code by
+# whoever controls the action's repository; a SHA cannot. To update one, look
+# up the commit of the new release tag on the action's Releases page and
+# change the SHA and the comment together, in a reviewed pull request.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    # `edited` matters: pr-discipline reads the PR BODY from the event
+    # payload. Without it, a PR opened without `Closes #12` stays red
+    # forever: adding the line in the web UI fires no event, and a re-run
+    # replays the ORIGINAL payload with the old body.
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+env:
+  # Where your product's code lives. Change it here if your team uses another
+  # folder (and say so in README.md and .github/copilot-instructions.md).
+  APP_DIR: app
+  # The readiness date: the day after the last group's Sprint 1 ends. Before
+  # it, a missing test or lint step is a WARNING. From it on, it FAILS the
+  # required check: a gate that tests nothing must not stay green all term.
+  ENFORCE_FROM: "2027-03-10"
+
+jobs:
+  harness:
+    name: Repository harness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Run gates
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python .github/scripts/check_repo.py
+
+  # Runs only in kyoungshin/CPSC491 (skipped in every team copy). Teams copy
+  # the scaffold with `git archive`, which drops `export-ignore` files, so
+  # a relative link to a course-only page passes here and fails G4 in every
+  # fresh team repo. This exports exactly what a team gets and runs the
+  # harness on it.
+  scaffold-copy:
+    name: Scaffold copy passes the harness
+    if: github.repository == 'kyoungshin/CPSC491'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Export the team copy and run the gates on it
+        run: |
+          out="$RUNNER_TEMP/team-copy"
+          mkdir -p "$out"
+          git archive HEAD | tar -x -C "$out"
+          cd "$out" && git init -q
+          python .github/scripts/check_repo.py
+          python .github/scripts/check_pr_body.py --self-test
+
+  # ---------------------------------------------------------------------------
+  # YOUR PART. This job is the starting point, not the finished gate: it finds
+  # a Node or a Python project in $APP_DIR and runs its tests and its linter
+  # when they are configured, and WARNS when they are not - until the
+  # readiness date (ENFORCE_FROM above), from which a missing step FAILS. By the end of
+  # Sprint 1 your team replaces the warnings with real steps for your stack
+  # (build, tests, linter or formatter), so that a pull request that breaks
+  # the product cannot merge. Other stacks (Java, C#, Go, Flutter, Unity...):
+  # replace the steps, keep the job's `name:`.
+  # ---------------------------------------------------------------------------
+  build-test-lint:
+    name: Build, test and lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # --- Node projects ---------------------------------------------------
+      - name: Detect Node project
+        id: node
+        run: |
+          if [ -f "$APP_DIR/package.json" ]; then echo "found=true" >> "$GITHUB_OUTPUT";
+          else echo "found=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.node.outputs.found == 'true'
+        with:
+          node-version: "22"
+      - name: Install, build, test and lint (Node)
+        if: steps.node.outputs.found == 'true'
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          has() { node -e "process.exit(require('./package.json').scripts?.['$1']?0:1)"; }
+          source "$GITHUB_WORKSPACE/.github/scripts/readiness.sh"
+          # Run each script only if it exists, and say so when it does not:
+          # a missing script must not look like a passing check.
+          if has build; then npm run build; else echo "::notice::no build script in $APP_DIR/package.json"; fi
+          if has test;  then npm test;      else missing "no test script in $APP_DIR/package.json"; fi
+          if has lint;  then npm run lint;  else missing "no lint script in $APP_DIR/package.json"; fi
+
+      # --- Python projects -------------------------------------------------
+      - name: Detect Python project
+        id: py
+        run: |
+          if [ -f "$APP_DIR/requirements.txt" ] || [ -f "$APP_DIR/pyproject.toml" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"; else echo "found=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.py.outputs.found == 'true'
+        with:
+          python-version: "3.12"
+      - name: Install, test and lint (Python)
+        if: steps.py.outputs.found == 'true'
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          python -m pip install --upgrade pip
+          [ -f requirements.txt ] && pip install -r requirements.txt || true
+          [ -f pyproject.toml ] && pip install -e . || true
+          pip install pytest ruff
+          # Ask pytest, do not guess with a glob: exit code 5 means "no tests
+          # collected", anything else non-zero is a real failure.
+          set +e; python -m pytest -q; rc=$?; set -e
+          if [ "$rc" -eq 5 ]; then
+            source "$GITHUB_WORKSPACE/.github/scripts/readiness.sh"
+            missing "no Python tests found in $APP_DIR/"
+          elif [ "$rc" -ne 0 ]; then
+            exit "$rc"
+          fi
+          # Lint: errors that are almost always bugs (syntax errors, undefined
+          # names, unused imports). Widen the rule set in pyproject.toml as a team.
+          ruff check .
+
+      - name: Nothing to build
+        if: steps.node.outputs.found == 'false' && steps.py.outputs.found == 'false'
+        run: |
+          source "$GITHUB_WORKSPACE/.github/scripts/readiness.sh"
+          missing "$APP_DIR/ has no Node or Python project. Copy your product in (QUICKSTART step 4), or replace this job's steps with your stack's build, tests and linter"
+
+  pr-discipline:
+    name: PR links an issue and discloses AI use
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The rules live in a script so that you can run them before you open
+      # the pull request, and so that they read the body the way a reviewer
+      # does: a closing keyword inside a code block or a quote is not a link,
+      # and an "AI use" heading with nothing under it is not a disclosure.
+      - name: Check PR body
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        # The changed files go to the script too: a pull request that changes
+        # the gate itself (workflows, harness scripts, agent instructions) or
+        # removes a test must say so in a "Gate change" section.
+        run: |
+          CHANGED_FILES="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[] | "\(.status)\t\(.filename)"')"
+          export CHANGED_FILES
+          python3 .github/scripts/check_pr_body.py

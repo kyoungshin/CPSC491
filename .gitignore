@@ -1,0 +1,78 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Node
+node_modules/
+npm-debug.log*
+
+.next/
+.nuxt/
+.expo/
+coverage/
+
+# Python, more
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+.ipynb_checkpoints/
+
+# Java / Kotlin / Android / .NET
+target/
+.gradle/
+*.class
+obj/
+
+# Editors / OS
+.vscode/
+.idea/
+*.iml
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+# Office lock files (an open Word or PowerPoint file leaves one behind)
+~$*
+
+# Logs and local databases
+*.log
+*.sqlite3
+*.db
+
+# The copies you clone beside or inside the repository during set-up
+# (QUICKSTART steps 2 and 4), and downloaded archives of either course
+# repository. They are sources to copy from, never part of your product.
+cpsc491-scaffold/
+cpsc490-old/
+CPSC490*/
+CPSC491*/
+*.zip
+*.tar.gz
+
+# An assistant's local, per-person settings
+.claude/settings.local.json
+
+# Secrets — never commit these (gate G5 also scans for key patterns)
+.env
+.env.*
+# …except the example file that names the variables and holds no values
+!.env.example
+*.pem
+*.key
+
+# Build output
+dist/
+build/
+*.docx.tmp
+
+# The generated Word report (report/report.md is the source of truth; the
+# .docx is made from it with pandoc and submitted on Canvas)
+report/*.docx
+report/issues.json
+# …except the course's own: the Word template pandoc lays the report into
+!report/reference.docx

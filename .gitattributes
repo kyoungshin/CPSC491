@@ -1,0 +1,22 @@
+# Course-only reference pages: excluded from the scaffold copy.
+# The QUICKSTART copy recipe uses `git archive`, which honors export-ignore,
+# so team repos never receive these files (and their gates never see them).
+# docs/repo-readiness.md is the all-teams status page and is rewritten by the
+# instructor's sweep; the lecture decks are read from the course repository,
+# not copied into twenty team repositories. The CPSC 490 decks are not kept
+# here at all (they are in kyoungshin/CPSC490); the docs/aidlc/lectures/ rule
+# stays so that a deck put there later is still left out of the copy.
+docs/repo-readiness.md export-ignore
+docs/sponsored-projects.md export-ignore
+docs/sprint-schedule.md export-ignore
+docs/lectures/ export-ignore
+docs/aidlc/lectures/ export-ignore
+docs/evaluation/ export-ignore
+# The guide for instructors who adopt the scaffold: not for a team repository.
+FOR_INSTRUCTORS.md export-ignore
+# The instructor's course package (guidelines, rubrics, handouts, grading tools).
+course/ export-ignore
+
+# Shell scripts keep LF line endings on every OS: with CRLF (Windows
+# autocrlf) bash stops at the first line with "$'\r': command not found".
+*.sh text eol=lf
