@@ -23,7 +23,9 @@ service" is depth.
 - [ ] **C3** No test was weakened, skipped or deleted; if a test file changed
       in an implementation PR, the body explains why.
 - [ ] **C4** Each new test would **fail if the bug were reintroduced** — it
-      asserts behaviour, not mocks.
+      asserts behaviour, not mocks. For the one function that matters most, I
+      checked it: changed one operator or constant, ran the tests, undid the
+      change ([test the test](aidlc/loop-engineering.md#test-the-test)).
 - [ ] **C5** Every import, API call and file path referenced actually exists
       in the versions we pin (I checked the two most load-bearing).
 - [ ] **C6** No credential, key or token is committed (and any
@@ -57,7 +59,10 @@ service" is depth.
       build**; every arrow is a real call or data movement.
 - [ ] **D4** Entities and attributes match our actual or intended schema —
       not a generic textbook model.
-- [ ] **D5** Key decisions record the options considered and why one won.
+- [ ] **D5** Key decisions record the options considered and why one won —
+      including the **simpler** option and the fact that rules it out (our
+      number of users, a sponsor requirement). If no fact rules it out, the
+      simpler option is the design.
 - [ ] **D6** What is *not* designed yet is stated.
 - [ ] **D7** Figures are numbered, captioned, and referenced from the text.
 
@@ -79,3 +84,12 @@ service" is depth.
 - [ ] **G3** The tests in `app/` run and pass.
 - [ ] **G4** Nothing required is missing from the instructions (no "oh, you
       also need…" moments).
+- [ ] **G5** It runs with **no private credentials**: every key, account or
+      data file a stranger needs is one the README tells them how to create.
+- [ ] **G6** The **demonstration** we plan to give can be reproduced from
+      the clone, start to finish.
+
+Run G in **Sprint 3**, so a sprint is left to fix what it finds, and track it
+with an issue. The person who runs it should not have written the setup
+steps. A member of another team is the strongest choice where your sponsor's
+confidentiality terms allow it; otherwise a teammate on a clean machine.

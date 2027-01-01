@@ -444,6 +444,17 @@ group's sprint has ended.
 sprint meeting. Come with the repository open: the review is a look at your
 board, your pull requests and the product, not a presentation.
 
+**Four kinds of success.** By the end, your project is judged four ways, and
+a project can pass one and miss another: **technical** (does it work: the
+demo and the tests), **business** (does it solve the sponsor's problem: the
+sponsor accepts it), **educational** (can each of you explain and defend
+your part without an assistant: the presentation and the report) and
+**engineering** (can another engineer run, maintain and extend it: the
+clean-clone check **G** in [`docs/checklists.md`](docs/checklists.md), run
+in Sprint 3). When you plan Sprint 4, ask which of the four you have
+evidence for. This adds no graded item; it is a way to read the ones you
+have.
+
 Sprint ritual (30 minutes at each boundary, leader drives) — **write it down
 in `docs/sprint-reviews/sprint-N.md`** (template in this repository), and
 **revisit [`docs/development-plan.md`](docs/development-plan.md)**: the team
@@ -480,6 +491,10 @@ student plan covers, what it costs beyond that, and the clicks for each layer
 reads in your browser,
 <https://kyoungshin.github.io/CPSC491/lectures/CI-Gate-with-AI.html>, and its
 two decks are in [`docs/lectures/`](https://github.com/kyoungshin/CPSC491/tree/main/docs/lectures).
+The second half of each night is about engineering judgment, with an
+in-class lab ([`docs/lectures/labs/`](https://github.com/kyoungshin/CPSC491/tree/main/docs/lectures/labs)):
+the gate is a process, and that half is about deciding whether the result is
+right when the process says yes.
 In short:
 
 | Layer | What | Required? |

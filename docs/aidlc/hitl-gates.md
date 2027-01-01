@@ -89,6 +89,27 @@ harness — green; opened the two cited papers; ran `npm test` — 4 passing").
 
 **Red flag:** "it looked right" is not verification.
 
+### How independent is your check?
+
+A second opinion is worth only as much as it differs from the first in where
+it gets its information. Before you write the verification line, ask which
+of these you actually did:
+
+| What you did | Independence | Why |
+|---|---|---|
+| Asked the same assistant "is this correct?" | lowest | it shares every assumption that produced the answer |
+| Asked another assistant, with the same prompt and code | low | a different model, the same (possibly wrong) specification |
+| A teammate read the diff | moderate | a new reader, but led by the author's framing |
+| A test written from the requirement, before the code | high | the requirement is the source, not the code |
+| Compared with an authoritative reference (official docs, the sponsor's rule, a known answer) | high | someone outside the conversation wrote it |
+| Someone outside the work reproduced it from the instructions | highest | none of the authors' knowledge is available to lean on |
+
+**A different model is not independence.** Two assistants given the same
+wrong specification will both implement it faithfully. Independence comes
+from a different *source*. Say which row you stood on in the pull request:
+"Copilot reviewed it" is the second row; "test written from criterion 2
+before the code, fails on the old code" is the fourth.
+
 ---
 
 ## Gate 3 — CI harness: the automated gates

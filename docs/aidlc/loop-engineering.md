@@ -127,6 +127,27 @@ gate turning green.
 **Keep durable state in files, not in the chat.** The spec, the plan, the
 issue, the harness log — those survive. A conversation does not.
 
+### Choose how much to delegate
+
+Not every task should go to an assistant, and not at the same level of
+autonomy. The useful question is not "can it do this?" but "if it gets this
+wrong, how will I find out, and what does that cost?"
+
+| Task | Sensible default | Why |
+|---|---|---|
+| Boilerplate, scaffolding, format conversion | AI-assisted | cheap to check, cheap to redo |
+| A calculation with one right answer (totals, dates, money) | ordinary code, tested | a program gives the same answer every time; a model does not |
+| Acceptance criteria | you write, AI helps find gaps | if the assistant defines "done", nothing independent is left to check against |
+| Architecture decisions | you decide | you maintain every box for the rest of the project |
+| Anything deciding who may see or change data | you decide, a second person verifies | a wrong answer is expensive and quiet |
+| Citations and facts in the report | you find the source | invented references look real |
+| Approving a pull request | never the AI | approval means a person now answers for it |
+
+Lecture 1's five rungs (L1 autocomplete … L5 autonomous organization) are
+not a ladder to climb. **Autonomy goes up only as far as your verification
+reaches:** if you cannot name the evidence that would show the result is
+wrong, the rung is too high for that task. Capstone work lives at L2 and L3.
+
 ## 5. Don't let the check get gamed
 
 The cheapest way to make a check pass is to weaken the check. Treat these as
@@ -152,6 +173,47 @@ blocking, no discussion:
 Benchmarks that hold out hidden tests show frontier models saturating the
 *visible* tests while the hidden ones still fail, and the gap grows with the
 size of the change. Passing your own tests is necessary, not sufficient.
+
+### Test the test
+
+How do you know a green test would have caught the bug? Break the code on
+purpose and see whether any test notices. This is the idea behind *mutation
+testing*, and you can do it by hand in two minutes.
+
+The requirement: a member is eligible at 18 or older.
+
+```python
+def is_eligible(age):
+    return age >= 18                    # correct
+
+def test_adult(): assert is_eligible(30) is True
+def test_child(): assert is_eligible(10) is False      # 2 passed
+```
+
+Now introduce a defect (a "mutant"):
+
+```python
+def is_eligible(age):
+    return age > 18                     # wrong at exactly 18
+                                                        # 2 passed: the mutant survived
+```
+
+The tests still pass, so they never checked the boundary. The green run did
+not show the code was right; it showed that nothing you had written could
+tell right from wrong at 18. The missing test:
+
+```python
+def test_exactly_18(): assert is_eligible(18) is True   # fails on the mutant: killed
+```
+
+This matters most when one assistant wrote both the code and the tests: they
+share the same reading of the requirement, so the tests confirm the code's
+mistake instead of catching it.
+
+You do not need a mutation-testing tool in this course. On the one function
+that matters most in a pull request: change one operator or constant, run
+the tests, **undo the change**. If nothing turned red, add the test that
+would have. That is checklist item C4, done instead of assumed.
 
 ## 6. Reviewing in ten minutes (the realistic protocol)
 
@@ -199,6 +261,34 @@ this course:
 A team whose iterations-to-green falls while its harness grows is learning
 the thing this course is actually about. That is the same measurement idea
 as Lecture 4's benchmarks-and-ROI discussion, at team scale.
+
+### What a story really cost
+
+Generating is fast; that is not the same as finishing. Count all of it. An
+illustration (made-up numbers, one story, the same acceptance standard):
+
+| Hours | By hand | With an assistant |
+|---|---|---|
+| Writing the code | 10 | 2 |
+| Verifying (reading, running, review) | included | 4 |
+| Correcting and reworking | included | 2 |
+| **Total** | **10** | **8** |
+
+Five times faster at generating, 20% faster at finishing, and three quarters
+of the assisted time went to checking and fixing. If rework had taken four
+hours instead of two, there would be no gain at all.
+
+Four measures that are not interchangeable: **generation speed** (how fast
+the assistant produced something), **productivity** (how fast you finished
+work that passed verification), **efficiency** (what each accepted story
+cost in hours and AI credits) and **effectiveness** (whether it solved the
+sponsor's problem).
+
+Your sense of speed is not a measurement (the perception gap in
+[`evidence.md`](evidence.md)). For one story a sprint, write the predicted
+minutes for prompting, generating, verifying and reworking on the issue
+**before** you start, and the actual minutes when it merges. Nothing is
+graded on the prediction; say at the sprint review what surprised you.
 
 Consider a **rotating "harness owner"** each sprint — one person responsible
 for the gates and the log. The published study of AI use in capstone courses

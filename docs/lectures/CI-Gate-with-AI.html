@@ -72,6 +72,7 @@
   .card p { margin: 0; font-size: 15.5px; color: var(--muted); }
   .card.c { border-top-color: var(--check); } .card.a { border-top-color: var(--ai); }
   .card.p { border-top-color: var(--person); } .card.g { border-top-color: var(--agent); }
+  .card.r { border-top-color: var(--guard); }
   .card .tag { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
 
   ol.stations { list-style: none; counter-reset: st; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; padding: 0; margin: 20px 0; max-width: none; }
@@ -82,18 +83,34 @@
   .note { background: var(--panel); border-left: 4px solid var(--ai); padding: 12px 18px; margin: 20px 0; max-width: 68ch; }
   .note.keep { border-left-color: var(--person); }
   .note.prove { border-left-color: var(--check); }
+  .note.lab { border-left-color: var(--agent); }
+
+  /* each night has two halves: the gate, then engineering judgment with its lab */
+  .halfhead { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); margin: 64px 0 30px; padding: 12px 0; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .halfhead .hno { font-family: ui-monospace, Consolas, monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--person); }
+  .halfhead .htitle { font-family: Bahnschrift, "Arial Narrow", sans-serif; font-stretch: condensed; font-size: 1.35rem; text-transform: uppercase; }
+
+  /* the independence ladder: a bar per rung, longer = more independent */
+  .ladder { list-style: none; padding: 0; margin: 20px 0; max-width: none; }
+  .ladder li { display: grid; grid-template-columns: minmax(210px, 2fr) 3fr; gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); margin: 0; font-size: 15.5px; }
+  .ladder .bar { height: 14px; background: var(--check); }
+  .ladder .bar.low { background: var(--guard); } .ladder .bar.mid { background: var(--ai); }
+  .ladder .lv { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); display: block; }
 
   .tablewrap { overflow-x: auto; margin: 20px 0; }
   table { border-collapse: collapse; width: 100%; font-size: 15px; }
   th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { font-family: ui-monospace, Consolas, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--ink); }
   td.yes { color: var(--check); font-weight: 700; }
+  td.no { color: var(--guard); font-weight: 700; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 20px 0; }
   .stat { background: var(--panel); border: 1px solid var(--line); padding: 12px 14px; }
   .stat .n { font-family: Bahnschrift, "Arial Narrow", sans-serif; font-stretch: condensed; font-size: 2.1rem; line-height: 1.1; display: block; }
   .stat .l { font-size: 14px; color: var(--muted); }
   .stat.lite .n { color: var(--check); } .stat.bal .n { color: var(--ai); } .stat.max .n { color: var(--guard); }
+  .stat.good .n { color: var(--check); } .stat.warn .n { color: var(--ai); } .stat.bad .n { color: var(--guard); }
 
   pre { background: var(--code-bg); color: var(--code-ink); padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.5; margin: 6px 0 20px; }
   .file { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--muted); margin: 18px 0 0; }
@@ -108,7 +125,7 @@
 <header class="masthead">
   <div class="kicker">CPSC 491 Senior Capstone Project · Spring 2027 · two-week lecture</div>
   <h1>The CI Gate with AI</h1>
-  <p class="sub">In CPSC 490 your repository had three course checks. In 491 your team builds its own gate for its own project and adds AI to it. The whole lecture is one sentence.</p>
+  <p class="sub">In CPSC 490 your repository had three course checks. In 491 your team builds its own gate for its own project and adds AI to it. The gate is one sentence. Each night then spends its second half on what the gate cannot do for you: deciding whether work that passed is right.</p>
   <div class="motto">
     <span class="chip c"><b>●</b>Checks decide</span>
     <span class="chip a"><b>●</b>AI advises</span>
@@ -117,12 +134,15 @@
 </header>
 
 <nav class="toc" aria-label="Parts">
-  <a href="#part1"><span class="wn">Part 1 · week 2 · Feb 2 / Feb 3</span><span class="wt">What GitHub offers, the course rule, and your first checks</span></a>
-  <a href="#part2"><span class="wn">Part 2 · week 3 · Feb 9 / Feb 10</span><span class="wt">Building the gate, layer by layer</span></a>
+  <a href="#part1"><span class="wn">Part 1 · week 2 · Feb 2 / Feb 3</span><span class="wt">Your first checks, and whether green means right · Lab 1</span></a>
+  <a href="#part2"><span class="wn">Part 2 · week 3 · Feb 9 / Feb 10</span><span class="wt">Building the gate, then deciding and measuring · Lab 2</span></a>
 </nav>
-<p class="downloads">Slides with speaker notes:
+<p class="downloads">Each night is two hours: the gate, a break, then engineering judgment with an in-class lab. Slides with speaker notes:
   <a href="CPSC491_Lecture_CI_Gate_with_AI_Part1.pptx">Part 1 (.pptx)</a> ·
   <a href="CPSC491_Lecture_CI_Gate_with_AI_Part2.pptx">Part 2 (.pptx)</a>.
+  Lab handouts:
+  <a href="https://github.com/kyoungshin/CPSC491/blob/main/docs/lectures/labs/failure-analysis-lab.md">Lab 1, AI failure analysis</a> ·
+  <a href="https://github.com/kyoungshin/CPSC491/blob/main/docs/lectures/labs/decide-and-measure-lab.md">Lab 2, decide and measure</a>.
   The exact clicks for every layer: <a href="https://github.com/kyoungshin/CPSC491/blob/main/docs/ai-on-github.md">AI on GitHub</a>.
   All lectures of the course: <a href="https://github.com/kyoungshin/CPSC491/tree/main/docs/lectures">the lecture index</a>.</p>
 
@@ -240,12 +260,93 @@ jobs:
   <div class="note prove"><b>Prove it.</b> Open a pull request that breaks a test and show that it cannot merge. That demonstration is your Sprint 1 evidence.</div>
 </section>
 
+<div class="halfhead" id="part1-judgment">
+  <span class="hno">After the break</span>
+  <span class="htitle">Is the result right?</span>
+</div>
+
+<section id="green">
+  <div class="sechead"><span class="secno">1.8</span><h2>Green is not the same as right</h2></div>
+  <p>By the end of this term your repository will have required checks, an AI reviewer and a teammate's approval on every pull request. All three can say yes to work that is wrong. The checks pass when the tests check the wrong thing. The AI reviewer agrees when it shares the author's assumption. The teammate approves when the summary reads well.</p>
+  <p>None of that is a reason to drop the gate. It is the reason the gate is not the end of your job. A process tells you that steps were followed. Judgment is deciding whether the result is true. Three habits carry the second half of both nights: trust evidence, challenge fluency, and remember that the decision is yours.</p>
+  <div class="note keep">The question to carry through both nights: <b>what would I expect to see if this were wrong, and did I look there?</b></div>
+</section>
+
+<section id="failures">
+  <div class="sechead"><span class="secno">1.9</span><h2>Six ways fluent output goes wrong</h2></div>
+  <p>You met these in the AIDLC lectures as a list. Tonight you will find each one yourself. All six share one property: the output reads as finished.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Failure</th><th>What it looks like</th><th>What catches it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Fabricated API</b></td><td>a parameter, function or package that does not exist, used with confidence</td><td>the official documentation; running the line</td></tr>
+      <tr><td><b>Wrong implementation</b></td><td>code that runs and meets some of the acceptance criteria</td><td>the criteria, read line by line against the code</td></tr>
+      <tr><td><b>Misleading test</b></td><td>a green test that would stay green if the code were wrong</td><td>breaking the code on purpose (section 1.12)</td></tr>
+      <tr><td><b>Unneeded architecture</b></td><td>a design sized for a problem you do not have</td><td>the story and the real number of users</td></tr>
+      <tr><td><b>Wrong security assumption</b></td><td>a check in a place the attacker controls</td><td>asking what a caller can send without your page</td></tr>
+      <tr><td><b>Scope creep</b></td><td>"small related improvements" beside the change you asked for</td><td>the file list against the issue</td></tr>
+    </tbody>
+  </table></div>
+  <p>The research behind these is in the course's <a href="https://github.com/kyoungshin/CPSC491/blob/main/docs/aidlc/evidence.md">evidence appendix</a>: about a fifth of generated code samples in one large study named packages that do not exist, and about 45% in another introduced a common security weakness, a rate that stayed flat while the code's syntax got better.</p>
+</section>
+
+<section id="lab1">
+  <div class="sechead"><span class="secno">1.10</span><h2>Lab 1, round 1: find the defect</h2></div>
+  <div class="note lab"><b>30 minutes, in your team.</b> Six exhibits, each produced by an assistant and each marked "done" by it. For each one: what is wrong, what evidence proves it, and which gate or checklist item should have caught it. Handout: <a href="https://github.com/kyoungshin/CPSC491/blob/main/docs/lectures/labs/failure-analysis-lab.md">Lab 1, AI failure analysis</a>.</div>
+  <p>Two rules. "It looks wrong" is not an answer: name a line of the story, a page of documentation, a command and its output, or an input that gives the wrong result. And you may ask an assistant for help, as long as you write down whether it found the defect before or after you pointed at it.</p>
+</section>
+
+<section id="independence">
+  <div class="sechead"><span class="secno">1.11</span><h2>Where your confidence comes from</h2></div>
+  <p>In the lab, no defect was found by asking the author. Each was found by comparing the output with something the author did not write. That is the idea of <b>independent verification</b>: a second opinion is worth only as much as it differs from the first in where it gets its information.</p>
+  <ol class="ladder">
+    <li><span><span class="lv">Lowest</span>Ask the same assistant "is this correct?"</span><span class="bar low" style="width:8%"></span></li>
+    <li><span><span class="lv">Low</span>Ask another assistant, giving it the same prompt and the same code</span><span class="bar low" style="width:22%"></span></li>
+    <li><span><span class="lv">Moderate</span>A teammate reads the diff</span><span class="bar mid" style="width:45%"></span></li>
+    <li><span><span class="lv">High</span>A test written from the requirement, before the code</span><span class="bar" style="width:70%"></span></li>
+    <li><span><span class="lv">High</span>Comparison with an authoritative reference (official docs, the sponsor's rule, a known answer)</span><span class="bar" style="width:78%"></span></li>
+    <li><span><span class="lv">Highest</span>Someone outside the work reproduces it from the instructions</span><span class="bar" style="width:100%"></span></li>
+  </ol>
+  <p>A different model is not independence. Two assistants given the same wrong specification will both implement it faithfully. Independence comes from a different <em>source</em>: the requirement, the documentation, a measurement, a person who was not in the conversation. That is also why the gate has three roles and not one: Copilot's review sits on the second rung, and the checks and the teammate are there because they stand higher.</p>
+  <div class="note prove">When you write the verification line in a pull request, say which rung you stood on. "Copilot reviewed it" is the second rung. "Test written from criterion 2 before the code; fails on the old code" is the fourth.</div>
+  <p>This is now part of Gate 2 in <a href="https://github.com/kyoungshin/CPSC491/blob/main/docs/aidlc/hitl-gates.md">the seven gates</a>.</p>
+</section>
+
+<section id="mutation">
+  <div class="sechead"><span class="secno">1.12</span><h2>Test the test</h2></div>
+  <p>Exhibit C had three passing tests and full coverage, and the code was wrong. How would you have known without being told? By breaking the code on purpose and watching whether any test notices. That is the idea behind <b>mutation testing</b>.</p>
+  <p class="file">The requirement: eligible at 18 or older.</p>
+<pre>def is_eligible(age):
+    return age &gt;= 18          # correct
+
+def test_adult():  assert is_eligible(30) is True
+def test_child():  assert is_eligible(10) is False      # 2 passed</pre>
+  <p class="file">Now introduce a defect on purpose (a "mutant").</p>
+<pre>def is_eligible(age):
+    return age &gt; 18           # wrong at exactly 18
+
+                                                        # 2 passed  ← the mutant survived</pre>
+  <p>The tests still pass, so they were never checking the boundary. The green run did not establish that the code was right. It established that nothing you had written could tell right from wrong at 18.</p>
+  <p class="file">The missing test.</p>
+<pre>def test_exactly_18():  assert is_eligible(18) is True  # fails on the mutant: killed</pre>
+  <p>This matters most when one assistant wrote both the code and the tests. They share the same reading of the requirement, so the tests confirm the code's mistake instead of catching it. It is also the weak point of Layer 1: a required check is only as good as the tests it runs.</p>
+  <div class="note">You do not need a mutation-testing tool for this course. Do it by hand on the one function that matters most in a pull request: change one operator, run the tests, undo the change. It takes two minutes and it is checklist item C4.</div>
+</section>
+
+<section id="lab1b">
+  <div class="sechead"><span class="secno">1.13</span><h2>Lab 1, rounds 2 and 3: prove it</h2></div>
+  <div class="note lab"><b>20 minutes, in your team, with one laptop.</b> Round 2 (15 minutes): turn your finding on Exhibit C into a test that fails against the exhibit, written from the requirement and not from the code; then repair the code and watch the test pass. Faster teams add one of A, B or E. Round 3 (5 minutes): swap your evidence with a neighbouring team. Could they check it without you?</div>
+  <p>A sentence in a findings table is a claim. Evidence is finished when someone who was not in the conversation can check it without you, which is the top rung of the ladder.</p>
+</section>
+
 <section id="week2">
-  <div class="sechead"><span class="secno">1.8</span><h2>Three things to do this week</h2></div>
+  <div class="sechead"><span class="secno">1.14</span><h2>To do this week</h2></div>
   <ol>
     <li>Apply to GitHub Education and activate Copilot Student, with your CSUF email, at <code>github.com/settings/education/benefits</code>. Approval can take days, so do it tonight.</li>
-    <li>Read <a href="https://github.com/kyoungshin/CPSC491/blob/main/docs/ai-on-github.md">AI on GitHub</a> in the course repository. It is the reference for everything in this lecture.</li>
+    <li>Read <a href="https://github.com/kyoungshin/CPSC491/blob/main/docs/ai-on-github.md">AI on GitHub</a> in the course repository. It is the reference for the gate.</li>
     <li>As a team, agree on your build, test and lint commands. You need them before Sprint 1.</li>
+    <li>Clone your team repository on the laptop you bring to class and make its tests run. Lab 2 needs it.</li>
+    <li>In your next pull request, write the verification line with its rung: what you compared the output against, and who wrote that.</li>
+    <li>Pick the one function in your prototype that would hurt most if it were wrong. You will break it on purpose next week.</li>
   </ol>
 </section>
 
@@ -372,17 +473,154 @@ safe-outputs:
   <p>The gate is graded through the same five lenses as everything else in the repository.</p>
 </section>
 
+<div class="halfhead" id="part2-judgment">
+  <span class="hno">After the break</span>
+  <span class="htitle">Decide and measure</span>
+</div>
+
+<section id="whennot">
+  <div class="sechead"><span class="secno">2.8</span><h2>When not to use AI</h2></div>
+  <p>This course wants you to use AI a great deal, and you have just built five layers of it. Choosing not to use it for one task is still an engineering decision, and sometimes the mature one. The useful question is not "can the assistant do this?" but "if it gets this wrong, how will I find out, and what does that cost?"</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Task</th><th>Sensible default</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Boilerplate, scaffolding, format conversion</td><td class="yes">AI-assisted</td><td>cheap to check, cheap to redo</td></tr>
+      <tr><td>Documentation formatting, diagrams from a description</td><td class="yes">AI-assisted</td><td>you can see at a glance whether it is right</td></tr>
+      <tr><td>A calculation with one right answer (totals, dates, money)</td><td>ordinary code, tested</td><td>a program gives the same answer every time; a model does not</td></tr>
+      <tr><td>Acceptance criteria</td><td>you write, AI helps you find gaps</td><td>if the assistant defines "done", nothing independent is left to check it against</td></tr>
+      <tr><td>Architecture decisions</td><td>you decide</td><td>you will maintain every box for the rest of the project</td></tr>
+      <tr><td>Anything that decides who may see or change data</td><td>you decide, a second person verifies</td><td>a wrong answer is expensive and quiet</td></tr>
+      <tr><td>Citations and facts in the report</td><td>you find the source</td><td>invented references look real</td></tr>
+      <tr><td>Approving a pull request</td><td class="no">never the AI</td><td>approval means a person now answers for it</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="rung">
+  <div class="sechead"><span class="secno">2.9</span><h2>Choose the rung</h2></div>
+  <p>AIDLC Lecture 1 gave you five rungs of autonomy. The goal was never to climb to the top. It is to pick, for each task, the rung your verification can support.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Rung</th><th>Who does what</th><th>What you must be able to check</th></tr></thead>
+    <tbody>
+      <tr><td><b>L1</b> Autocomplete</td><td>you write; the assistant completes lines</td><td>each line, as you accept it</td></tr>
+      <tr><td><b>L2</b> Chat pair</td><td>you drive; the assistant drafts functions or files</td><td>each draft, by reading and running it</td></tr>
+      <tr><td><b>L3</b> Agent</td><td>the assistant carries out a multi-step task; you approve each result</td><td>the whole change against the story, with tests you trust</td></tr>
+      <tr><td><b>L4</b> Supervised autonomy</td><td>the assistant runs the loop; you handle exceptions</td><td>gates that stop bad work without you watching</td></tr>
+      <tr><td><b>L5</b> Autonomous organization</td><td>many agents, roles and gates; people set direction</td><td>a full record of what was done, and a stop button</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note keep"><b>Autonomy goes up only as far as your verification reaches.</b> If you cannot name the evidence that would show the result is wrong, the rung is too high for that task.</div>
+  <p>Your capstone work lives at L2 and L3. The optional agent layers of the gate (Layers 4 and 5, sections 2.4 and 2.5) let an agent open or repair a pull request, and they still end in the same place: required checks, and a teammate who approves.</p>
+</section>
+
+<section id="simple">
+  <div class="sechead"><span class="secno">2.10</span><h2>The simplest design that meets the story</h2></div>
+  <p>Exhibit D in Lab 1 was not a bug. It was a design for millions of users in a product with fifty. Assistants lean toward the sophisticated answer because that is what most of their training text describes, not because your problem needs it. Recognizing complexity you do not need is a skill, and it is yours.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Option</th><th>What you gain</th><th>What you pay</th></tr></thead>
+    <tbody>
+      <tr><td>One application, one database</td><td>simple to build, run and explain</td><td>everything deploys together</td></tr>
+      <tr><td>Several services</td><td>parts scale and deploy separately</td><td>a network between every part, and someone to run each one</td></tr>
+      <tr><td>Serverless functions</td><td>no servers to manage</td><td>tied to one provider; harder to run locally</td></tr>
+      <tr><td>Local-first (data on the device)</td><td>private, works offline</td><td>keeping devices in step</td></tr>
+    </tbody>
+  </table></div>
+  <p>For every key decision in your design documents, record the simpler option you did not take and the fact that ruled it out. If no fact rules it out, take it. This is checklist item D5.</p>
+</section>
+
+<section id="cost">
+  <div class="sechead"><span class="secno">2.11</span><h2>What AI-assisted work really costs</h2></div>
+  <p>Generating is fast. That is not the same as finishing. Here is one story, done to the same acceptance standard two ways. The numbers are an illustration, not a measurement.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Hours</th><th class="num">By hand</th><th class="num">With an assistant</th></tr></thead>
+    <tbody>
+      <tr><td>Writing the code</td><td class="num">10</td><td class="num">2</td></tr>
+      <tr><td>Verifying (reading, running, review)</td><td class="num">included</td><td class="num">4</td></tr>
+      <tr><td>Correcting and reworking</td><td class="num">included</td><td class="num">2</td></tr>
+      <tr><td><b>Total</b></td><td class="num"><b>10</b></td><td class="num"><b>8</b></td></tr>
+    </tbody>
+  </table></div>
+  <div class="stats">
+    <div class="stat good"><span class="n">5×</span><span class="l">faster at generating (10 h → 2 h)</span></div>
+    <div class="stat warn"><span class="n">20%</span><span class="l">faster at finishing (10 h → 8 h)</span></div>
+    <div class="stat bad"><span class="n">75%</span><span class="l">of the assisted time is checking and fixing (6 of 8 h)</span></div>
+  </div>
+  <p>The gain is real, and it is a fifth, not five times. Change one number and it disappears: if rework takes four hours instead of two, the assisted way takes as long as doing it by hand. Verification and rework decide whether the assistant helped.</p>
+  <p>Four words that are not interchangeable:</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Measure</th><th>The question it answers</th></tr></thead>
+    <tbody>
+      <tr><td><b>Generation speed</b></td><td>How fast did the assistant produce something?</td></tr>
+      <tr><td><b>Productivity</b></td><td>How fast did we finish work that passed verification?</td></tr>
+      <tr><td><b>Efficiency</b></td><td>What did each accepted story cost, in hours and AI credits?</td></tr>
+      <tr><td><b>Effectiveness</b></td><td>Did it solve the problem the sponsor has?</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">Your own sense of speed is not evidence. In a randomized trial, experienced developers using AI tools were about 19% slower on real tasks in their own repositories, while believing afterwards that they had been about 20% faster (source and its limits: the <a href="https://github.com/kyoungshin/CPSC491/blob/main/docs/aidlc/evidence.md">evidence appendix</a>). Write the prediction down first, then measure.</div>
+</section>
+
+<section id="lab2">
+  <div class="sechead"><span class="secno">2.12</span><h2>Lab 2, steps 1 to 3: on your own repository</h2></div>
+  <div class="note lab"><b>30 minutes, in your team.</b> Break one of your own functions and see whether a test notices. Choose a rung for your first five backlog items and name the evidence for each. Predict the cost of one story before you build it. Handout: <a href="https://github.com/kyoungshin/CPSC491/blob/main/docs/lectures/labs/decide-and-measure-lab.md">Lab 2, decide and measure</a>.</div>
+</section>
+
+<section id="clean">
+  <div class="sechead"><span class="secno">2.13</span><h2>Can a stranger run it?</h2></div>
+  <p>"It works on my machine" is the most common way a capstone demonstration fails. The cure is to find out early, on a machine that has never seen the project, with a person who was not in your conversations.</p>
+  <ol>
+    <li>Clone the repository into an empty folder.</li>
+    <li>Install what the README says, and nothing else.</li>
+    <li>Configure it with no private credentials: only what the README tells a stranger to create.</li>
+    <li>Run the tests.</li>
+    <li>Reproduce the demonstration you plan to give.</li>
+  </ol>
+  <p>Do this in Sprint 3, so that a sprint is left to fix what it finds. It is the highest rung of the ladder in section 1.11, and it is checklist G.</p>
+</section>
+
+<section id="success">
+  <div class="sechead"><span class="secno">2.14</span><h2>Four kinds of success</h2></div>
+  <p>At the end of the term your project will be judged four ways by four audiences. They are related, and a project can pass one and fail another.</p>
+  <div class="cards">
+    <div class="card c"><span class="tag">Technical</span><p>Does the product work? Shown by the demonstration and the tests.</p></div>
+    <div class="card a"><span class="tag">Business</span><p>Does it solve the sponsor's problem? Shown by the sponsor accepting it.</p></div>
+    <div class="card p"><span class="tag">Educational</span><p>Can each of you explain and defend your part without an assistant? Shown in the presentation and the report.</p></div>
+    <div class="card g"><span class="tag">Engineering</span><p>Can another engineer run, maintain and extend it? Shown by the clean-clone drill and the handoff.</p></div>
+  </div>
+  <p>When you plan the last sprint, ask which of the four you have evidence for today.</p>
+</section>
+
+<section id="stepin">
+  <div class="sechead"><span class="secno">2.15</span><h2>When a person must step in</h2></div>
+  <ul>
+    <li><b>Two corrections failed.</b> Stop correcting. Start a clean session, or fix the specification (the iteration budget in <a href="https://github.com/kyoungshin/CPSC491/blob/main/docs/aidlc/loop-engineering.md">loop engineering</a>).</li>
+    <li><b>The change touches the checks themselves</b>: a workflow, a test removed, an agent instructions file. A person reads those first.</li>
+    <li><b>The output meets every criterion and still looks wrong.</b> The criteria are incomplete. That is a team decision, not a prompt.</li>
+    <li><b>Two teammates disagree about whether it is correct.</b> The specification is unclear. Settle it before more code is written.</li>
+    <li><b>You cannot explain a line.</b> It does not ship until you can.</li>
+    <li><b>The decision cannot be undone cheaply</b>: deleting data, changing who has access, telling the sponsor something is finished.</li>
+  </ul>
+</section>
+
+<section id="lab2b">
+  <div class="sechead"><span class="secno">2.16</span><h2>Lab 2, steps 4 and 5: the stranger drill</h2></div>
+  <div class="note lab"><b>20 minutes, in your team, with a visitor.</b> The teammate who knows the set-up least clones your repository into a new, empty folder and follows the README and nothing else. A visitor from another team writes down every point where the README was not enough. Everyone else stays silent. Then open one issue for each line of the log, and book the full drill for Sprint 3.</div>
+  <p>Tonight's drill is the easy version: the laptop already has your tools. The log still tells you what only one teammate knows.</p>
+</section>
+
 <section id="week3">
-  <div class="sechead"><span class="secno">2.8</span><h2>Three things to do before Sprint 1</h2></div>
+  <div class="sechead"><span class="secno">2.17</span><h2>To do before Sprint 1</h2></div>
   <ol>
     <li>Write your instructions file as a team and merge it through a pull request. It is also your first reviewed pull request.</li>
     <li>Set the review effort to Lite, request your first Copilot review, and answer every comment. If the Request button is not there, tell the instructor this week.</li>
     <li>Show that a pull request with a failing test cannot merge. That is the Sprint 1 evidence.</li>
+    <li>Commit your cost prediction for one Sprint 1 story before the work starts.</li>
+    <li>Close the issues from the stranger drill. If your broken function survived in Lab 2, open a pull request with the test that catches it.</li>
   </ol>
+  <div class="note keep">Models will keep getting better at producing work. Deciding whether the work is right, whether it was worth doing this way, and whether it solved the problem stays with you.</div>
 </section>
 
 <footer>
-  CPSC 491 · Spring 2027 · The CI Gate with AI. Companion to the CPSC 490 <a href="../aidlc/AIDLC-Field-Guide.html">AIDLC Field Guide</a>. Facts about GitHub's plans and prices are as of December 2026: check <a href="https://github.com/kyoungshin/CPSC491/blob/main/docs/ai-on-github.md">AI on GitHub</a> for GitHub's own links.
+  CPSC 491 · Spring 2027 · The CI Gate with AI. Companion to the CPSC 490 <a href="../aidlc/AIDLC-Field-Guide.html">AIDLC Field Guide</a>. Facts about GitHub's plans and prices are as of December 2026: check <a href="https://github.com/kyoungshin/CPSC491/blob/main/docs/ai-on-github.md">AI on GitHub</a> for GitHub's own links. The research cited in the second half of each night is sourced in <a href="https://github.com/kyoungshin/CPSC491/blob/main/docs/aidlc/evidence.md">docs/aidlc/evidence.md</a>. The cost table in section 2.11 is an illustration with made-up numbers.
 </footer>
 
 </div>
