@@ -16,7 +16,7 @@ Instructors: see [`FOR_INSTRUCTORS.md`](FOR_INSTRUCTORS.md).
 | AIDLC Field Guide | [read in your browser](https://kyoungshin.github.io/CPSC491/aidlc/AIDLC-Field-Guide.html) |
 | CI Gate lecture | [read in your browser](https://kyoungshin.github.io/CPSC491/lectures/CI-Gate-with-AI.html) |
 | All lectures | [`docs/lectures/`](https://github.com/kyoungshin/CPSC491/tree/main/docs/lectures) |
-| Curriculum evaluation of CPSC 490 and 491 (Dec 2026) | [evaluation report](https://kyoungshin.github.io/CPSC491/evaluation/CPSC490-491-evaluation.html) |
+| Curriculum evaluation of CPSC 490 and 491 (Jan 2027) | [evaluation report](https://kyoungshin.github.io/CPSC491/evaluation/CPSC490-491-evaluation.html) |
 
 > **This repository is itself the example.** It is laid out the way your
 > group repository should be — the folders, the issue templates, the CI
